@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abhijot Singh Dhanju | Ultra-Elite V5</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=JetBrains+Mono:wght@300;500;800&display=swap');
+
+        :root {
+            --neon: #00f2ff;
+            --accent: #ff0055;
+            --bg: #020204;
+            --panel-bg: rgba(13, 13, 18, 0.98);
+        }
+
+        body {
+            background-color: var(--bg);
+            color: #fff;
+            font-family: 'JetBrains Mono', monospace;
+            overflow-x: hidden;
+            cursor: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .heading-font { font-family: 'Syncopate', sans-serif; text-transform: uppercase; }
+
+        /* Custom Cursor */
+        #cursor-dot { width: 6px; height: 6px; background: var(--neon); position: fixed; border-radius: 50%; z-index: 10001; pointer-events: none; box-shadow: 0 0 10px var(--neon); }
+        #cursor-ring { width: 40px; height: 40px; border: 1px solid rgba(0, 242, 255, 0.3); position: fixed; border-radius: 50%; z-index: 10000; pointer-events: none; transition: transform 0.15s ease-out; }
+
+        /* Grid Background */
+        .grid-bg {
+            position: fixed;
+            inset: 0;
+            background-image: linear-gradient(rgba(0, 242, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 242, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        /* Image Backgrounds for Cards */
+        .feature-card {
+            background: var(--panel-bg);
+            border: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+            overflow: hidden;
+            clip-path: polygon(0 0, 95% 0, 100% 5%, 100% 100%, 5% 100%, 0 95%);
+            transition: all 0.4s ease;
+        }
+
+        .feature-card:hover { border-color: var(--neon); transform: translateY(-5px); }
+
+        .card-image-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            opacity: 0.35;
+            transition: opacity 0.6s ease, transform 1s ease;
+            background-size: cover !important;
+            background-position: center !important;
+            background-repeat: no-repeat !important;
+            filter: grayscale(100%) brightness(0.4);
+        }
+
+        .feature-card:hover .card-image-bg { 
+            opacity: 0.6; 
+            transform: scale(1.1);
+            filter: grayscale(0%) brightness(1);
+        }
+
+        /* Loader & Unlock */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 100000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        #boot-btn {
+            display: none;
+            padding: 18px 45px;
+            border: 1px solid var(--neon);
+            color: var(--neon);
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            background: rgba(0, 242, 255, 0.05);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #boot-btn:hover {
+            background: var(--neon);
+            color: #000;
+            box-shadow: 0 0 40px rgba(0, 242, 255, 0.4);
+        }
+
+        .reveal-text {
+            display: inline-block;
+            transform: translateY(110%);
+        }
+
+        .icon-wrapper {
+            @apply w-12 h-12 flex items-center justify-center border border-white/10 bg-white/5 transition-all duration-300;
+        }
+        .group:hover .icon-wrapper {
+            @apply border-cyan-400 text-cyan-400 shadow-[0_0_15px_rgba(0,242,255,0.3)];
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor-dot"></div>
+    <div id="cursor-ring"></div>
+
+    <!-- Loader -->
+    <div id="loader">
+        <div id="loader-ui" class="text-center">
+            <div class="heading-font text-[10px] mb-6 tracking-[1.5em] text-cyan-400 animate-pulse">RECONSTRUCTING_SYNAPSE_V5</div>
+            <div class="w-64 h-[2px] bg-zinc-900 overflow-hidden relative mb-10">
+                <div id="load-progress" class="absolute h-full bg-cyan-400 w-0"></div>
+            </div>
+        </div>
+        <button id="boot-btn" class="heading-font">INITIALIZE CORE SYSTEM</button>
+    </div>
+
+    <div class="grid-bg"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-[100] px-6 py-5 flex justify-between items-center backdrop-blur-xl border-b border-white/5">
+        <div class="flex items-center gap-4">
+            <div class="w-9 h-9 border-2 border-cyan-400 flex items-center justify-center text-xs font-black italic">A</div>
+            <div class="heading-font text-[10px] tracking-[0.3em] hidden sm:block">ABHIJOT_STRENGTH_V5</div>
+        </div>
+        <div class="text-[9px] text-zinc-500 font-bold uppercase flex items-center gap-2">
+            <span class="w-2 h-2 bg-cyan-500 rounded-full animate-ping"></span> 
+            R.A.N PUBLIC SCHOOL, DIBDIBA
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="min-h-screen flex flex-col justify-center px-6 md:px-20 pt-20">
+        <div class="max-w-7xl">
+            <div class="flex items-center gap-4 mb-8">
+                <div class="h-[1px] w-12 bg-cyan-500"></div>
+                <span class="text-cyan-400 text-[9px] font-bold tracking-[0.8em] uppercase">EST. 09 FEB 2011</span>
+            </div>
+
+            <h1 class="heading-font text-5xl md:text-[10rem] leading-[0.85] mb-12 select-none">
+                <div class="overflow-hidden"><span class="reveal-text">ABHIJOT</span></div>
+                <div class="overflow-hidden"><span class="reveal-text text-transparent" style="-webkit-text-stroke: 1.5px rgba(255,255,255,0.4)">SINGH</span></div>
+            </h1>
+
+            <div class="grid md:grid-cols-2 gap-16 items-end">
+                <div class="space-y-8">
+                    <p class="text-zinc-400 text-sm leading-relaxed max-w-md uppercase tracking-wider font-medium">
+                        Creative architect studying at <span class="text-white">R.A.N PUBLIC SCHOOL</span>. 
+                        Pioneering <span class="text-cyan-400">AI Neural Art</span> and competitive 
+                        gaming frameworks for the digital future.
+                    </p>
+                    
+                    <div class="group flex items-center gap-5 p-4 bg-white/5 border border-white/5 hover:border-cyan-500/50 transition-all clickable">
+                        <div class="icon-wrapper"><i class="fas fa-envelope"></i></div>
+                        <div>
+                            <div class="text-[8px] text-zinc-500 uppercase">Primary Uplink</div>
+                            <div class="text-xs font-bold tracking-wider">abhijotdhanju321@gmail.com</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-6 md:items-end">
+                    <a href="https://instagram.com/artist_abhijot" target="_blank" class="flex items-center gap-6 group clickable">
+                        <div class="text-right">
+                            <div class="text-[8px] text-zinc-500 uppercase">Social Identity</div>
+                            <div class="text-sm font-bold tracking-widest">@artist_abhijot</div>
+                        </div>
+                        <div class="icon-wrapper text-xl"><i class="fab fa-instagram"></i></div>
+                    </a>
+                    <a href="https://wa.me/916399612213" target="_blank" class="flex items-center gap-6 group clickable">
+                        <div class="text-right">
+                            <div class="text-[8px] text-zinc-500 uppercase">Secure Line</div>
+                            <div class="text-sm font-bold tracking-widest">+91 63996 12213</div>
+                        </div>
+                        <div class="icon-wrapper text-xl"><i class="fab fa-whatsapp"></i></div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Expertise Section -->
+    <section class="py-32 px-6 md:px-20">
+        <div class="grid lg:grid-cols-3 gap-6">
+            <!-- AI - Neural Synthesis -->
+            <div class="feature-card p-12 h-[600px] flex flex-col justify-between group" data-tilt>
+                <div class="card-image-bg" style="background-image: url('https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?auto=format&fit=crop&q=80&w=1000');"></div>
+                <div class="relative z-10">
+                    <h3 class="heading-font text-4xl mb-6 tracking-tighter">NEURAL<br><span class="text-cyan-400">SYNTHESIS</span></h3>
+                    <p class="text-zinc-500 text-xs leading-loose uppercase tracking-widest">Architecting complex visual landscapes via high-fidelity AI models.</p>
+                </div>
+                <div class="relative z-10 flex items-center gap-2 text-[9px] font-black text-cyan-400">
+                    SYSTEM_ACTIVE
+                </div>
+            </div>
+
+            <!-- Gaming - Tactical Reflex -->
+            <div class="feature-card p-12 h-[600px] flex flex-col justify-between group" data-tilt>
+                <div class="card-image-bg" style="background-image: url('https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&q=80&w=1000');"></div>
+                <div class="relative z-10">
+                    <h3 class="heading-font text-4xl mb-6 tracking-tighter">TACTICAL<br><span class="text-pink-500">REFLEX</span></h3>
+                    <p class="text-zinc-500 text-xs leading-loose uppercase tracking-widest">Strategic dominance and micro-management in competitive digital arenas.</p>
+                </div>
+                <div class="relative z-10 flex items-center gap-2 text-[9px] font-black text-pink-500">
+                    REFLEX_VERIFIED
+                </div>
+            </div>
+
+            <!-- Education - Scholar Legacy -->
+            <div class="feature-card p-12 h-[600px] flex flex-col justify-between group" data-tilt>
+                <!-- FIXED: Guaranteed high-res academic image -->
+                <div class="card-image-bg" style="background-image: url('https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&q=80&w=1000');"></div>
+                <div class="relative z-10">
+                    <h3 class="heading-font text-4xl mb-6 tracking-tighter">SCHOLAR<br><span class="text-yellow-400">LEGACY</span></h3>
+                    <p class="text-zinc-500 text-xs leading-loose uppercase tracking-widest">Upholding excellence at R.A.N PUBLIC SCHOOL, DIBDIBA.</p>
+                </div>
+                <div class="relative z-10 flex items-center gap-2 text-[9px] font-black text-yellow-400">
+                    EST. 09 FEB 2011
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-20 px-6 border-t border-white/5 text-center">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-8 max-w-7xl mx-auto opacity-40">
+            <div class="text-[9px] font-bold">ABHIJOT SINGH DHANJU • 09.02.2011</div>
+            <div class="text-[9px] font-bold uppercase">R.A.N PUBLIC SCHOOL, DIBDIBA</div>
+            <div class="flex gap-6 text-sm">
+                <a href="https://instagram.com/artist_abhijot" target="_blank"><i class="fab fa-instagram clickable"></i></a>
+                <a href="https://wa.me/916399612213" target="_blank"><i class="fab fa-whatsapp clickable"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // High-reliability Audio implementation
+        const sounds = {
+            boot: new Howl({ 
+                src: ['https://assets.mixkit.co/sfx/preview/mixkit-cinematic-impact-explosion-1707.mp3'], 
+                volume: 0.6,
+                html5: true
+            }),
+            hover: new Howl({ 
+                src: ['https://assets.mixkit.co/sfx/preview/mixkit-fast-sci-fi-whoosh-1487.mp3'], 
+                volume: 0.1,
+                html5: true
+            }),
+            click: new Howl({ 
+                src: ['https://assets.mixkit.co/sfx/preview/mixkit-modern-technology-select-3124.mp3'], 
+                volume: 0.4,
+                html5: true
+            })
+        };
+
+        const dot = document.getElementById('cursor-dot');
+        const ring = document.getElementById('cursor-ring');
+        
+        document.addEventListener('mousemove', e => {
+            gsap.to(dot, { x: e.clientX, y: e.clientY, duration: 0 });
+            gsap.to(ring, { x: e.clientX - 20, y: e.clientY - 20, duration: 0.25 });
+        });
+
+        function initApp() {
+            document.querySelectorAll('.clickable, .feature-card, a, .group').forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    if(sounds.hover) sounds.hover.play();
+                    gsap.to(ring, { scale: 1.5, borderColor: '#00f2ff', backgroundColor: 'rgba(0, 242, 255, 0.05)', duration: 0.3 });
+                });
+                el.addEventListener('mouseleave', () => {
+                    gsap.to(ring, { scale: 1, borderColor: 'rgba(0, 242, 255, 0.3)', backgroundColor: 'transparent', duration: 0.3 });
+                });
+                el.addEventListener('click', () => {
+                    if(sounds.click) sounds.click.play();
+                });
+            });
+
+            gsap.to(".reveal-text", { y: 0, duration: 1.2, stagger: 0.15, ease: "expo.out" });
+        }
+
+        window.addEventListener('load', () => {
+            gsap.to("#load-progress", {
+                width: "100%",
+                duration: 2,
+                onComplete: () => {
+                    document.getElementById('loader-ui').style.display = 'none';
+                    document.getElementById('boot-btn').style.display = 'block';
+                }
+            });
+        });
+
+        document.getElementById('boot-btn').addEventListener('click', function() {
+            if(sounds.boot) sounds.boot.play();
+            gsap.to("#loader", { 
+                opacity: 0, 
+                duration: 0.8,
+                onComplete: () => {
+                    document.getElementById('loader').style.display = 'none';
+                    initApp();
+                }
+            });
+        });
+
+        VanillaTilt.init(document.querySelectorAll("[data-tilt]"), {
+            max: 5,
+            speed: 400,
+            glare: true,
+            "max-glare": 0.2,
+        });
+    </script>
+</body>
+</html>
+
